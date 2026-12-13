@@ -6,6 +6,7 @@
 <title>Engineering ROI | CodeRabbit demo</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f6f2;color:#252522;font:16px/1.5 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:40px 24px}.eyebrow{color:#a84513;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(28px,5vw,46px);line-height:1.1;letter-spacing:-.04em;margin:10px 0}h2{font-size:19px;margin:0 0 14px}p{margin:8px 0 18px;color:#575953}.layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}.panel{background:white;border:1px solid #deddd7;border-radius:16px;padding:24px}label{display:block;font-weight:600;margin:0 0 13px}input{display:block;width:100%;padding:8px 12px;margin-top:4px;border:1px solid #b9b9b3;border-radius:8px;font:inherit;color:inherit;background:white}input:focus{outline:2px solid #cb5a24}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{background:#f7f6f2;padding:16px;border-radius:10px;min-width:0}.metric span{display:block;font-size:13px;color:#575953}.metric strong{display:block;font-size:clamp(19px,3vw,30px);letter-spacing:-.04em;overflow-wrap:anywhere}.hero{grid-column:1/-1;background:#ffeddf}.hero strong{font-size:42px;color:#a84513}.small{font-size:13px;color:#575953}#error{color:#a12c1c;font-weight:600}button{border:1px solid #aaa;background:white;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}footer{margin-top:24px;border-top:1px solid #deddd7;padding-top:12px}@media(max-width:720px){.layout{grid-template-columns:1fr}main{padding:24px 16px}.panel{padding:18px}}
+[hidden]{display:none!important}.scenario-table{width:100%;border-collapse:collapse;font-size:13px}.scenario-table th,.scenario-table td{padding:8px 4px;text-align:right;border-bottom:1px solid #deddd7}.scenario-table th:first-child,.scenario-table td:first-child{text-align:left}.scenario-table thead th{font-weight:600;color:#575953}#startup{color:#575953}
 </style>
 </head>
 <body><main>
@@ -17,26 +18,31 @@
 <form id="inputs">
 <label>Active developers<input id="developers" type="number" min="1" max="100000" step="1" value="200" required></label>
 <label>Pull requests per developer / week<input id="prs" type="number" min="0" max="1000" step="0.1" value="5" required></label>
-<label>Total reviewer minutes saved per PR<input id="minutes" type="number" min="0" max="1000" step="0.1" value="6" required></label>
+<label>Total reviewer minutes saved per PR<input id="minutes" type="number" min="0" max="1000" step="0.01" value="6" required></label>
 <label>Loaded engineering cost / hour ($)<input id="cost" type="number" min="0" max="10000" step="0.01" value="100" required></label>
 <label>Working weeks / year<input id="weeks" type="number" min="1" max="52" step="1" value="48" required></label>
 <label>Share of PRs covered (%)<input id="coverage" type="number" min="0" max="100" step="1" value="100" required></label>
-<label>Annual investment ($, hypothetical)<input id="investment" type="number" min="1" max="1000000000" step="0.01" value="100000" required></label>
+<label>Total annualized investment ($, hypothetical)<input id="investment" type="number" min="1" max="1000000000" step="0.01" value="100000" required></label>
+<p class="small">Include license or usage costs, implementation, training and ongoing incremental costs on a consistent annual basis.</p>
 <button type="reset">Reset assumptions</button>
 </form></section>
 <section class="panel"><h2>Illustrative annual impact</h2>
-<div id="error" role="alert" hidden>Enter valid values within the allowed ranges.</div>
-<div class="metrics" id="results" aria-live="polite">
-<div class="metric hero"><span>Engineering capacity value</span><strong id="value">$480,000</strong></div>
-<div class="metric"><span>Reviewer hours returned</span><strong id="hours">4,800</strong></div>
-<div class="metric"><span>Covered PRs / year</span><strong id="volume">48,000</strong></div>
-<div class="metric"><span>Net modeled value</span><strong id="net">$380,000</strong></div>
-<div class="metric"><span>Illustrative net ROI</span><strong id="roi">380%</strong></div>
-<div class="metric"><span>Value / investment</span><strong id="ratio">4.8x</strong></div>
-<div class="metric"><span>Break-even minutes / PR</span><strong id="breakeven">1.25</strong></div>
+<p id="startup" role="status">Calculator has not initialized. JavaScript is required to calculate results.</p>
+<div id="error" role="alert" hidden></div>
+<div class="metrics" id="results" aria-live="polite" hidden>
+<div class="metric hero"><span>Engineering capacity value</span><strong id="value">—</strong></div>
+<div class="metric"><span>Reviewer hours returned</span><strong id="hours">—</strong></div>
+<div class="metric"><span>Covered PRs / year</span><strong id="volume">—</strong></div>
+<div class="metric"><span>Net modeled value</span><strong id="net">—</strong></div>
+<div class="metric"><span>Illustrative net ROI</span><strong id="roi">—</strong></div>
+<div class="metric"><span>Value / investment</span><strong id="ratio">—</strong></div>
+<div class="metric"><span>Break-even minutes / PR</span><strong id="breakeven">—</strong></div>
 </div>
+<section id="scenario-section" hidden><h2 style="margin-top:24px">Sensitivity scenarios</h2>
+<p class="small">Illustrative sensitivity, not a forecast. Conservative: 75% of base coverage and time saved. Upside: 125% of both, with coverage capped at 100% and time saved capped at the input maximum. Investment stays constant.</p>
+<table class="scenario-table"><thead><tr><th>Scenario</th><th>Coverage</th><th>Min / PR</th><th>Capacity value</th><th>Net ROI</th></tr></thead><tbody id="scenarios"></tbody></table></section>
 <h2 style="margin-top:24px">How to validate</h2>
-<p class="small">Baseline review effort and PR volume; compare against a pilot cohort; monitor review quality, accepted findings and merge time. Confirm scope and actual commercial terms before proposing an investment.</p>
+<p class="small">Baseline review effort and PR volume; compare against a pilot cohort; monitor review quality, accepted findings and merge time. Measure net reviewer effort including time spent addressing AI findings, and confirm actual commercial terms and all incremental costs before proposing an investment.</p>
 </section></div>
 <footer class="small">Illustrative assumptions only. Not an official CodeRabbit calculator, pricing quote or guaranteed customer outcome. Capacity value is not necessarily cash savings. Minutes saved should reflect total reviewer effort per PR, net of additional work. Annual investment is entered manually and should include relevant incremental costs.</footer>
 </main><script>
@@ -45,25 +51,60 @@ const form = document.getElementById('inputs');
 const read = id => document.getElementById(id).valueAsNumber;
 const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
 const number = new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
+const precision = new Intl.NumberFormat('en-US',{maximumFractionDigits:4});
+// Preserve the direction of tiny deviations from break-even when rounding.
+function threshold(n, pivot=0){
+  const rounded=Number(n.toFixed(4));
+  if(n!==pivot && rounded===pivot) return n>pivot?'> '+pivot:'< '+pivot;
+  return precision.format(n);
+}
 function calculate({developers,prs,minutes,cost,weeks,coverage,investment}) {
   const volume = developers * prs * weeks * coverage / 100;
   const hours = volume * minutes / 60;
   const value = hours * cost;
   return {volume,hours,value,net:value-investment,roi:(value-investment)/investment*100,ratio:value/investment,breakeven:volume*cost>0?investment*60/(volume*cost):null};
 }
+const keys=['developers','prs','minutes','cost','weeks','coverage','investment'];
+function validationMessage(){
+  for(const key of keys){
+    const input=document.getElementById(key);
+    if(!input.validity.valid){
+      const label=input.labels[0].firstChild.textContent.trim();
+      if(input.validity.stepMismatch) return `${label}: use increments of ${input.step} (starting at ${input.min}).`;
+      if(input.validity.valueMissing || input.validity.badInput) return `${label}: enter a valid number.`;
+      return `${label}: enter a number between ${input.min} and ${input.max}.`;
+    }
+  }
+  return '';
+}
 function render(){
-  const valid=form.checkValidity();
-  document.getElementById('error').hidden=valid;
-  document.getElementById('results').hidden=!valid;
-  // The grid has an explicit display style, so also hide it directly when invalid.
-  document.getElementById('results').style.display=valid?'grid':'none';
-  if(!valid)return;
-  const r=calculate(Object.fromEntries(['developers','prs','minutes','cost','weeks','coverage','investment'].map(k=>[k,read(k)])));
-  const formatted={volume:number.format(r.volume),hours:number.format(r.hours),value:money.format(r.value),net:money.format(r.net),roi:number.format(r.roi)+'%',ratio:r.ratio.toFixed(1)+'x',breakeven:r.breakeven===null?'N/A':r.breakeven.toFixed(2)};
+  const message=validationMessage();
+  const error=document.getElementById('error');
+  const results=document.getElementById('results');
+  const scenarios=document.getElementById('scenario-section');
+  error.textContent=message;
+  error.hidden=!message;
+  results.hidden=true;
+  scenarios.hidden=true;
+  if(message)return;
+  const assumptions=Object.fromEntries(keys.map(k=>[k,read(k)]));
+  const r=calculate(assumptions);
+  const formatted={volume:number.format(r.volume),hours:number.format(r.hours),value:money.format(r.value),net:money.format(r.net),roi:threshold(r.roi)+'%',ratio:threshold(r.ratio,1)+'x',breakeven:r.breakeven===null?'N/A':threshold(r.breakeven)};
   for(const [key,val] of Object.entries(formatted))document.getElementById(key).textContent=val;
+  const rows=document.getElementById('scenarios');
+  rows.replaceChildren();
+  for(const [name,factor] of [['Conservative',.75],['Base',1],['Upside',1.25]]){
+    const a={...assumptions,coverage:Math.min(100,assumptions.coverage*factor),minutes:Math.min(1000,assumptions.minutes*factor)};
+    const result=calculate(a);
+    const row=rows.insertRow();
+    for(const value of [name,precision.format(a.coverage)+'%',precision.format(a.minutes),money.format(result.value),threshold(result.roi)+'%'])row.insertCell().textContent=value;
+  }
+  results.hidden=false;
+  scenarios.hidden=false;
 }
 form.addEventListener('input',render);
 form.addEventListener('reset',()=>setTimeout(render,0));
 form.addEventListener('submit',event=>event.preventDefault());
 render();
+document.getElementById('startup').hidden=true;
 </script></body></html>
