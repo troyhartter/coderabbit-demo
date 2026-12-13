@@ -65,23 +65,37 @@ function calculate({developers,prs,minutes,cost,weeks,coverage,investment}) {
   return {volume,hours,value,net:value-investment,roi:(value-investment)/investment*100,ratio:value/investment,breakeven:volume*cost>0?investment*60/(volume*cost):null};
 }
 const keys=['developers','prs','minutes','cost','weeks','coverage','investment'];
-function validationMessage(){
+function validationIssue(){
   for(const key of keys){
     const input=document.getElementById(key);
     if(!input.validity.valid){
       const label=input.labels[0].firstChild.textContent.trim();
-      if(input.validity.stepMismatch) return `${label}: use increments of ${input.step} (starting at ${input.min}).`;
-      if(input.validity.valueMissing || input.validity.badInput) return `${label}: enter a valid number.`;
-      return `${label}: enter a number between ${input.min} and ${input.max}.`;
+      if(input.validity.stepMismatch) return {input,message:`${label}: use increments of ${input.step} (starting at ${input.min}).`};
+      if(input.validity.valueMissing || input.validity.badInput) return {input,message:`${label}: enter a valid number.`};
+      return {input,message:`${label}: enter a number between ${input.min} and ${input.max}.`};
     }
   }
-  return '';
+  return null;
 }
 function render(){
-  const message=validationMessage();
+  const issue=validationIssue();
+  const message=issue?.message ?? '';
   const error=document.getElementById('error');
   const results=document.getElementById('results');
   const scenarios=document.getElementById('scenario-section');
+  // Associate the displayed error with its field; preserve unrelated descriptions.
+  for(const key of keys){
+    const input=document.getElementById(key);
+    const descriptions=(input.getAttribute('aria-describedby') || '').split(/\s+/).filter(id=>id && id!==error.id);
+    if(input===issue?.input){
+      input.setAttribute('aria-invalid','true');
+      descriptions.push(error.id);
+    }else{
+      input.removeAttribute('aria-invalid');
+    }
+    if(descriptions.length)input.setAttribute('aria-describedby',descriptions.join(' '));
+    else input.removeAttribute('aria-describedby');
+  }
   error.textContent=message;
   error.hidden=!message;
   results.hidden=true;
